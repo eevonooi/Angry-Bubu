@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Angry Bubu 😤 — Clap Back Generator</title>
+<style>
+  :root{
+    --bg1:#ffe3ec; --bg2:#ffd0e0; --card:#ffffff; --ink:#3a2b33;
+    --pink:#ff4d8d; --pink-dark:#e02e70; --soft:#fff0f5; --line:#ffd6e6;
+    --shadow:0 18px 40px rgba(224,46,112,.18);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    min-height:100vh;
+    background:radial-gradient(1200px 600px at 50% -10%,var(--bg2),var(--bg1));
+    display:flex;flex-direction:column;align-items:center;
+    padding:24px 16px 60px;
+  }
+  .wrap{width:100%;max-width:560px}
+  header{text-align:center;margin:8px 0 20px}
+  .bubu{
+    font-size:64px;line-height:1;display:inline-block;
+    animation:shake 2.4s ease-in-out infinite;transform-origin:center bottom;
+  }
+  @keyframes shake{
+    0%,88%,100%{transform:rotate(0)}
+    90%{transform:rotate(-9deg)}94%{transform:rotate(9deg)}98%{transform:rotate(-5deg)}
+  }
+  h1{font-size:30px;margin:6px 0 2px;letter-spacing:-.5px}
+  .tag{margin:0;color:var(--pink-dark);font-weight:600;font-size:14px}
+  .card{
+    background:var(--card);border-radius:22px;box-shadow:var(--shadow);
+    padding:20px;border:1px solid var(--line);margin-top:16px;
+  }
+  label{display:block;font-weight:700;font-size:14px;margin:0 0 8px}
+  textarea{
+    width:100%;min-height:96px;resize:vertical;padding:12px 14px;
+    border-radius:14px;border:1.5px solid var(--line);background:var(--soft);
+    font-size:15px;font-family:inherit;color:var(--ink);
+  }
+  textarea:focus{outline:none;border-color:var(--pink)}
+  .row{margin-top:16px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{
+    border:1.5px solid var(--line);background:#fff;color:var(--ink);
+    padding:8px 14px;border-radius:999px;font-size:14px;font-weight:600;
+    cursor:pointer;transition:.15s;user-select:none;
+  }
+  .chip:hover{border-color:var(--pink)}
+  .chip.on{background:var(--pink);border-color:var(--pink);color:#fff}
+  .spice{display:flex;align-items:center;gap:12px}
+  input[type=range]{flex:1;accent-color:var(--pink)}
+  .spice .val{font-size:22px;min-width:96px;text-align:right}
+  .go{
+    margin-top:20px;width:100%;border:none;cursor:pointer;
+    background:linear-gradient(135deg,var(--pink),var(--pink-dark));
+    color:#fff;font-size:17px;font-weight:800;padding:15px;border-radius:16px;
+    box-shadow:0 10px 22px rgba(224,46,112,.35);transition:.15s;
+  }
+  .go:hover{transform:translateY(-1px)}
+  .go:active{transform:translateY(1px)}
+  .out{margin-top:16px;display:none}
+  .out.show{display:block;animation:pop .25s ease}
+  @keyframes pop{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+  .reply{
+    background:var(--soft);border:1.5px dashed var(--pink);border-radius:16px;
+    padding:16px;font-size:16px;line-height:1.5;white-space:pre-wrap;
+  }
+  .acts{display:flex;gap:8px;margin-top:12px}
+  .acts button{
+    flex:1;border:1.5px solid var(--line);background:#fff;color:var(--pink-dark);
+    font-weight:700;padding:11px;border-radius:12px;cursor:pointer;font-size:14px;
+  }
+  .acts button:hover{border-color:var(--pink)}
+  footer{margin-top:22px;text-align:center;font-size:12px;color:var(--pink-dark);opacity:.75}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="bubu">😤</div>
+      <h1>Angry Bubu</h1>
+      <p class="tag">Paste the comment. Bubu handles the clap back.</p>
+    </header>
+
+    <div class="card">
+      <label for="src">🗯️ What did they say?</label>
+      <textarea id="src" placeholder="e.g. 'Nobody asked for your opinion lol'"></textarea>
+
+      <div class="row">
+        <label>🎭 Pick a mood</label>
+        <div class="chips" id="moods">
+          <div class="chip on" data-mood="sassy">💅 Sassy</div>
+          <div class="chip" data-mood="savage">🔥 Savage</div>
+          <div class="chip" data-mood="sarcastic">🙄 Sarcastic</div>
+          <div class="chip" data-mood="classy">🎩 Classy but firm</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <label>🌶️ Spice level</label>
+        <div class="spice">
+          <input type="range" id="spice" min="1" max="5" value="3" />
+          <span class="val" id="spiceVal">🌶️🌶️🌶️</span>
+        </div>
+      </div>
+
+      <button class="go" id="go">Generate clap back ✨</button>
+
+      <div class="out" id="out">
+        <div class="reply" id="reply"></div>
+        <div class="acts">
+          <button id="again">🔁 Another one</button>
+          <button id="copy">📋 Copy</button>
+        </div>
+      </div>
+    </div>
+
+    <footer>Made with 💢 by Bubu — keep it witty, not cruel.</footer>
+  </div>
+
+<script>
+(function(){
+  var mood="sassy";
+  var moods=document.getElementById("moods");
+  moods.addEventListener("click",function(e){
+    var c=e.target.closest(".chip"); if(!c)return;
+    [].forEach.call(moods.children,function(x){x.classList.remove("on")});
+    c.classList.add("on"); mood=c.dataset.mood;
+  });
+
+  var spice=document.getElementById("spice"), spiceVal=document.getElementById("spiceVal");
+  function drawSpice(){spiceVal.textContent="🌶️".repeat(+spice.value);}
+  spice.addEventListener("input",drawSpice); drawSpice();
+
+  // Reply building blocks. {q} = a short quote of their comment.
+  var lib={
+    sassy:{
+      open:["Oh honey,","Bless your heart,","Sweetie,","Okay but,","Anyway,"],
+      body:[
+        "that opinion came free and it shows.",
+        "you typed all that and still said nothing.",
+        "the confidence with zero receipts is wild.",
+        "I read it twice and it got worse.",
+        "not you fighting for a point nobody can find."
+      ],
+      close:["Try again. 💅","Anyway, moving on. 💅","Do better, boo. 💅","We're not the same. 💅"]
+    },
+    savage:{
+      open:["Let's be clear:","Hate to break it to you,","Real talk,","Listen,"],
+      body:[
+        "that take is so cold it belongs in the freezer.",
+        "you brought a whole paragraph and lost the argument.",
+        "the audacity is impressive, the logic is not.",
+        "you're not built for this conversation.",
+        "that's a lot of words to be this wrong."
+      ],
+      close:["Sit down. 🔥","Next. 🔥","Log off. 🔥","This one's over. 🔥"]
+    },
+    sarcastic:{
+      open:["Wow,","Incredible,","Oh great,","Amazing,"],
+      body:[
+        "another genius take from the internet. Thank you.",
+        "truly nobody has ever thought of that before you.",
+        "I was so lost until you shared this. Life-changing.",
+        "please, tell me more, I'm on the edge of my seat.",
+        "your bravery in posting that will be remembered."
+      ],
+      close:["Riveting stuff. 🙄","Groundbreaking. 🙄","Round of applause. 🙄","Truly a hero. 🙄"]
+    },
+    classy:{
+      open:["With respect,","I'll keep this simple:","Let me be gentle:","Honestly,"],
+      body:[
+        "you're entitled to your opinion, just not to be taken seriously with that one.",
+        "confidence is great; being right would've been better.",
+        "I hear you, and I still disagree completely.",
+        "that's an interesting way to be incorrect.",
+        "we can move past this — no need to embarrass yourself further."
+      ],
+      close:["Take care. 🎩","Best wishes. 🎩","Have a lovely day. 🎩","All the best. 🎩"]
+    }
+  };
+
+  function pick(a){return a[Math.floor(Math.random()*a.length)];}
+
+  function quote(t){
+    t=(t||"").trim().replace(/\s+/g," ");
+    if(!t) return "";
+    if(t.length>48) t=t.slice(0,45)+"…";
+    return '"'+t+'" — ';
+  }
+
+  function build(){
+    var src=document.getElementById("src").value;
+    var s=+spice.value, L=lib[mood];
+    var parts=[];
+    var q=quote(src);
+    if(q && s>=2) parts.push(q.trim());
+    parts.push(pick(L.open)+" "+pick(L.body));
+    if(s>=3) parts.push(pick(L.body));
+    if(s>=4) parts.push(pick(L.close));
+    if(s>=5) parts.push(pick(L.close).toUpperCase());
+    // join into 1-2 sentences
+    var txt=parts.join(" ").replace(/\s+/g," ").trim();
+    return txt;
+  }
+
+  var out=document.getElementById("out"), reply=document.getElementById("reply");
+  function generate(){
+    reply.textContent=build();
+    out.classList.add("show");
+  }
+  document.getElementById("go").addEventListener("click",generate);
+  document.getElementById("again").addEventListener("click",generate);
+  document.getElementById("copy").addEventListener("click",function(){
+    navigator.clipboard.writeText(reply.textContent).then(function(){
+      var b=document.getElementById("copy"); var old=b.textContent;
+      b.textContent="✅ Copied!"; setTimeout(function(){b.textContent=old;},1200);
+    });
+  });
+})();
+</script>
+</body>
+</html>
